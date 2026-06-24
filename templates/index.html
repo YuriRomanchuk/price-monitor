@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PriceHawk — Price Monitor</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">PriceHawk</div>
+        <div class="nav-links">
+            <a href="/">Dashboard</a>
+            <a href="/api/products" target="_blank">API</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="hero">
+            <h1>Track Prices. Save Money.</h1>
+            <p>Monitor any website. Get alerts when prices drop. Never miss a deal.</p>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-icon">📦</div>
+                <div class="stat-number">{{ stats.active }}</div>
+                <div class="stat-label">Tracking</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📊</div>
+                <div class="stat-number">{{ stats.total }}</div>
+                <div class="stat-label">Total</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🔔</div>
+                <div class="stat-number">{{ stats.alerts }}</div>
+                <div class="stat-label">Alerts</div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="add-section">
+                <h2>Add Product to Track</h2>
+                <form action="/add" method="POST" class="add-form">
+                    <div class="form-group">
+                        <label>Product Name</label>
+                        <input type="text" name="name" placeholder="e.g. iPhone 15 Pro" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Product URL</label>
+                        <input type="url" name="url" placeholder="https://amazon.com/..." required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>CSS Selector</label>
+                            <input type="text" name="css_selector" placeholder=".price, .a-price-whole" required>
+                            <span class="hint">Right-click price → Inspect → copy selector</span>
+                        </div>
+                        <div class="form-group">
+                            <label>Target Price (optional)</label>
+                            <input type="number" name="target_price" placeholder="0.00" step="0.01">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary">Start Tracking</button>
+                </form>
+            </div>
+
+            <div class="products-section">
+                <h2>Tracked Products</h2>
+                {% if products %}
+                <div class="product-grid">
+                    {% for p in products %}
+                    <div class="product-card">
+                        <div class="product-header">
+                            <a href="/product/{{ p.id }}" class="product-name">{{ p.name }}</a>
+                            <span class="product-status {{ 'active' if p.current_price else 'pending' }}">
+                                {{ 'Live' if p.current_price else 'Pending' }}
+                            </span>
+                        </div>
+                        <div class="product-price">
+                            {% if p.current_price %}
+                            <span class="current">{{ "%.2f"|format(p.current_price) }}</span>
+                            {% if p.target_price %}
+                            <span class="target">Target: {{ "%.2f"|format(p.target_price) }}</span>
+                            {% endif %}
+                            {% else %}
+                            <span class="no-price">Click Check to start</span>
+                            {% endif %}
+                        </div>
+                        <div class="product-url">{{ p.url[:50] }}...</div>
+                        <div class="product-actions">
+                            <form action="/check/{{ p.id }}" method="POST" style="display:inline">
+                                <button type="submit" class="btn-small btn-check">Check Price</button>
+                            </form>
+                            <form action="/delete/{{ p.id }}" method="POST" style="display:inline" onsubmit="return confirm('Delete this product?')">
+                                <button type="submit" class="btn-small btn-delete">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <div class="empty-icon">🔍</div>
+                    <p>No products tracked yet</p>
+                    <p class="hint">Add your first product above to start tracking prices</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="how-it-works">
+            <h2>How It Works</h2>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-num">1</div>
+                    <h3>Find a Product</h3>
+                    <p>Go to any online store and find the product you want to track</p>
+                </div>
+                <div class="step">
+                    <div class="step-num">2</div>
+                    <h3>Get the Selector</h3>
+                    <p>Right-click the price → Inspect Element → copy the CSS selector</p>
+                </div>
+                <div class="step">
+                    <div class="step-num">3</div>
+                    <h3>Add & Track</h3>
+                    <p>Paste the URL and selector, and we'll monitor it automatically</p>
+                </div>
+                <div class="step">
+                    <div class="step-num">4</div>
+                    <h3>Get Alerts</h3>
+                    <p>Receive notifications when prices drop below your target</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="sites-section">
+            <h2>Supported Sites</h2>
+            <div class="sites-grid">
+                <div class="site-badge">Amazon</div>
+                <div class="site-badge">eBay</div>
+                <div class="site-badge">AliExpress</div>
+                <div class="site-badge">Walmart</div>
+                <div class="site-badge">Rozetka</div>
+                <div class="site-badge">Prom.ua</div>
+                <div class="site-badge">+ Any Site</div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>PriceHawk — Track any price, save money.</p>
+    </footer>
+</body>
+</html>
